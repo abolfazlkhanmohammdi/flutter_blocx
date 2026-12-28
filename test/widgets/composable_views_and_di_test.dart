@@ -566,7 +566,9 @@ void main() {
 
         // Explicit retry still dispatches initial page load.
         bloc.add(
-          BlocxCollectionEventLoadInitialPage<TestItemEntity, void>(payload: null),
+          BlocxCollectionEventLoadInitialPage<TestItemEntity, void>(
+            payload: null,
+          ),
         );
         await tester.pump();
         expect(bloc.initialLoadCalls, equals(loadsBeforeResize + 1));
@@ -700,7 +702,9 @@ class _ColChildWindows extends BlocxCollectionWidget<void> {
   State<_ColChildWindows> createState() => _ColChildWindowsState();
 }
 
-abstract class _BaseRMChildCollectionState<W extends BlocxCollectionWidget<void>>
+abstract class _BaseRMChildCollectionState<
+  W extends BlocxCollectionWidget<void>
+>
     extends BlocxCollectionWidgetState<W, TestItemEntity, void> {
   String get label;
   TextEditingController get borrowedSearch;

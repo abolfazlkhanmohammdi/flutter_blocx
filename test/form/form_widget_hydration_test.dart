@@ -382,7 +382,10 @@ void main() {
         expect(bloc.initCalls, equals(1));
 
         // Edit field and start pending uniqueness check.
-        await tester.enterText(find.byType(TextFormField).first, 'Edited Draft');
+        await tester.enterText(
+          find.byType(TextFormField).first,
+          'Edited Draft',
+        );
         await tester.pump();
         bloc.add(
           BlocxFormEventCheckUniqueValue(
@@ -478,8 +481,7 @@ class _UniqueCheckUseCase extends BlocxBaseUseCase<String, bool> {
 
 class _ResponsiveFormBloc
     extends BlocxFormBloc<TestFormEntity, String, TestFormField>
-    with
-        BlocxUniqueFieldValidatorMixin<TestFormEntity, String, TestFormField> {
+    with BlocxUniqueFieldValidatorMixin<TestFormEntity, String, TestFormField> {
   final Completer<bool> uniqueCompleter;
   int initCalls = 0;
   int closeCalls = 0;
@@ -601,9 +603,7 @@ abstract class _BaseRMChildFormState<W extends BlocxFormWidget<String>>
   Widget formWidget(
     BuildContext context,
     BlocxFormState<TestFormEntity, TestFormField> state,
-  ) => Column(
-    children: [Text('layout:$label'), textField(TestFormField.name)],
-  );
+  ) => Column(children: [Text('layout:$label'), textField(TestFormField.name)]);
 }
 
 class _FormChildMobileState extends _BaseRMChildFormState<_FormChildMobile> {
