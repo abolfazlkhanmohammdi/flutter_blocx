@@ -30,13 +30,27 @@ abstract class BlocxCollectionWidgetState<
   /// The active scroll controller used by the rendered collection widget.
   ScrollController? scrollController;
   late final TextEditingController searchController;
+  bool _ownsSearchController = false;
   bool _ownsScrollController = false;
   bool _autoScrollListenerAttached = false;
   bool _hasAutoScrolled = false;
 
+  /// Optional externally owned search controller (for example, retained by a
+  /// responsive manager to preserve pending search input across layout swaps).
+  ///
+  /// When non-null, this state borrows the controller and will not dispose it.
+  TextEditingController? get externalSearchController => null;
+
   @override
   void initState() {
-    searchController = TextEditingController();
+    final providedSearch = externalSearchController;
+    if (providedSearch != null) {
+      searchController = providedSearch;
+      _ownsSearchController = false;
+    } else {
+      searchController = TextEditingController();
+      _ownsSearchController = true;
+    }
     _bloc =
         (widget.bloc as BlocxCollectionBloc<Entity, Payload>?) ?? generateBloc;
     setScrollController();
@@ -600,7 +614,9 @@ abstract class BlocxCollectionWidgetState<
 
   @override
   void dispose() {
-    searchController.dispose();
+    if (_ownsSearchController) {
+      searchController.dispose();
+    }
     final controller = scrollController;
 
     if (_autoScrollListenerAttached && controller is AutoScrollController) {

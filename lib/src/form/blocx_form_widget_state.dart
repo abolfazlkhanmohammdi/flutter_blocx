@@ -31,10 +31,18 @@ abstract class BlocxFormWidgetState<
   final Map<E, TextEditingController> _controllersMap = {};
   final Map<E, FocusNode> _focusNodes = {};
 
+  /// Whether to dispatch [BlocxFormEventInit] automatically during [initState].
+  ///
+  /// Defaults to `true` for standalone forms. Override to `false` in responsive
+  /// child layouts whose parent responsive manager owns initialization.
+  bool get initOnMount => true;
+
   @override
   void initState() {
     bloc = (widget.bloc as BlocxFormBloc<F, P, E>?) ?? generateBloc;
-    bloc.add(BlocxFormEventInit(payload: widget.payload));
+    if (initOnMount) {
+      bloc.add(BlocxFormEventInit(payload: widget.payload));
+    }
     super.initState();
   }
 

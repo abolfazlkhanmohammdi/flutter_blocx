@@ -122,8 +122,8 @@ Add both **`blocx_core`** and **`flutter_blocx`** to your `pubspec.yaml`:
 dependencies:
   flutter:
     sdk: flutter
-  blocx_core: ^1.3.0
-  flutter_blocx: ^1.3.0
+  blocx_core: ^1.3.2
+  flutter_blocx: ^1.4.0
 ```
 
 Or run:
@@ -307,14 +307,18 @@ By default, both `BlocxCollectionWidgetState` and `BlocxCollectionView` keep `to
 - **`BlocxCollectionView` flags** (all default to `true`): `preserveTopOnEmpty`, `preserveTopOnError`, `preserveBottomOnEmpty`, `preserveBottomOnError`.
 - **Inline error & query-preserving retry**: `inlineErrorWidget` renders inside the collection viewport (delegating `BlocxCollectionStateError` to `collectionErrorWidget`), and `retryInitialPage()` / default `BlocxCollectionView` retry dispatches `BlocxCollectionEventRetryLastLoad` so active search queries and filters remain intact.
 
-### 5. Automatic Payload Reload (`shouldReloadOnPayloadChange`)
+### 5. Automatic Payload Reload (`shouldReloadOnPayloadChange`), `initOnMount` & `externalSearchController`
 
-Both `BlocxCollectionWidgetState` and `BlocxFormWidgetState` listen for incoming widget updates via `didUpdateWidget`. When `widget.payload` changes, `reload()` is automatically called to refresh the collection or re-initialize the form. To disable automatic reloads upon payload changes, override:
+Both `BlocxCollectionWidgetState` and `BlocxFormWidgetState` listen for incoming widget updates via `didUpdateWidget`. When `widget.payload` changes, `reload()` is automatically called to refresh the collection or re-initialize the form. To disable automatic reloads upon payload changes (for example, inside responsive child layouts managed by a parent responsive manager), override:
 
 ```dart
 @override
 bool get shouldReloadOnPayloadChange => false;
 ```
+
+For responsive managers that own a single BLoC and pass it to distinct mobile, tablet, and desktop widgets:
+- On `BlocxFormWidgetState`, override `bool get initOnMount => false;` (defaults to `true`) so remounting a layout does not re-dispatch `BlocxFormEventInit` and reset edits or pending uniqueness checks.
+- On `BlocxCollectionWidgetState`, override `bool get loadOnInit => false;` and return the manager-owned controller from `TextEditingController? get externalSearchController` (defaults to `null`) so pending search text survives layout changes and is disposed only by the manager.
 
 ### 6. Collection Item Widgets (`BlocxCollectionItem` & `BlocxStatefulCollectionItem`)
 

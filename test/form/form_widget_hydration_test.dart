@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:blocx_core/blocx_core.dart';
 import 'package:blocx_core/form_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_blocx/form_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -358,4 +361,285 @@ void main() {
       },
     );
   });
+
+  group('Responsive Manager form lifecycle across Mobile/Tablet/Windows', () {
+    testWidgets(
+      'preserves edits, dirty status, and pending uniqueness check across 3 distinct layout classes',
+      (tester) async {
+        final uniqueCompleter = Completer<bool>();
+        final bloc = _ResponsiveFormBloc(uniqueCompleter);
+        final rmKey = GlobalKey<_ResponsiveFormRMState>();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: _ResponsiveFormRM(key: rmKey, bloc: bloc, payload: 'A'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(bloc.initCalls, equals(1));
+
+        // Edit field and start pending uniqueness check.
+        await tester.enterText(find.byType(TextFormField).first, 'Edited Draft');
+        await tester.pump();
+        bloc.add(
+          BlocxFormEventCheckUniqueValue(
+            key: TestFormField.name,
+            data: 'Edited Draft',
+          ),
+        );
+        await tester.pump();
+
+        expect(bloc.state.isDirty, isTrue);
+        expect(bloc.uniqueKeysBeingChecked, contains(TestFormField.name));
+
+        // Switch Mobile -> Tablet -> Windows -> Mobile.
+        for (final layout in ['tablet', 'windows', 'mobile']) {
+          rmKey.currentState!.setLayout(layout);
+          await tester.pump();
+          expect(find.text('layout:$layout'), findsOneWidget);
+          expect(find.text('Edited Draft'), findsOneWidget);
+          expect(bloc.initCalls, equals(1));
+          expect(bloc.state.isDirty, isTrue);
+          expect(bloc.closeCalls, equals(0));
+        }
+
+        // Complete pending uniqueness check on the remounted Mobile layout.
+        uniqueCompleter.complete(false);
+        await tester.pump();
+        await tester.pump();
+        expect(bloc.uniqueKeysBeingChecked, isEmpty);
+        expect(bloc.errors[TestFormField.name], isNotEmpty);
+
+        // Genuine payload change A -> B -> A re-initializes each time.
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: _ResponsiveFormRM(key: rmKey, bloc: bloc, payload: 'B'),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(bloc.initCalls, equals(2));
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: _ResponsiveFormRM(key: rmKey, bloc: bloc, payload: 'A'),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(bloc.initCalls, equals(3));
+
+        // Explicit retry still triggers re-initialization.
+        rmKey.currentState!.retry();
+        await tester.pump();
+        expect(bloc.initCalls, equals(4));
+
+        // Unmount RM: closes BLoC exactly once.
+        await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+        await tester.pump();
+        expect(bloc.closeCalls, equals(1));
+        expect(bloc.isClosed, isTrue);
+      },
+    );
+
+    testWidgets('standalone BlocxFormWidget keeps initOnMount default true', (
+      tester,
+    ) async {
+      final bloc = _ResponsiveFormBloc(Completer<bool>());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: _StandaloneDefaultForm(bloc: bloc)),
+        ),
+      );
+      await tester.pump();
+      expect(bloc.initCalls, equals(1));
+
+      await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+      expect(bloc.isClosed, isFalse);
+      bloc.close();
+      await tester.pump();
+    });
+  });
+}
+
+class _UniqueCheckUseCase extends BlocxBaseUseCase<String, bool> {
+  final Completer<bool> completer;
+  _UniqueCheckUseCase(this.completer);
+
+  @override
+  Future<BlocxUseCaseResult<bool>> perform(String input) async =>
+      success(await completer.future);
+}
+
+class _ResponsiveFormBloc
+    extends BlocxFormBloc<TestFormEntity, String, TestFormField>
+    with
+        BlocxUniqueFieldValidatorMixin<TestFormEntity, String, TestFormField> {
+  final Completer<bool> uniqueCompleter;
+  int initCalls = 0;
+  int closeCalls = 0;
+
+  _ResponsiveFormBloc(this.uniqueCompleter) : super(const TestFormEntity());
+
+  @override
+  List<TestFormField> get uniqueFieldKeys => const [TestFormField.name];
+
+  @override
+  FutureOr<void> initForm(
+    BlocxFormEventInit<String> event,
+    Emitter<BlocxFormState<TestFormEntity, TestFormField>> emit,
+  ) {
+    initCalls++;
+    return super.initForm(event, emit);
+  }
+
+  @override
+  Future<void> close() async {
+    closeCalls++;
+    return super.close();
+  }
+
+  @override
+  BlocxUseCaseTask<dynamic, bool>? useCaseIsUniqueValueAvailable(
+    TestFormEntity formData,
+    TestFormField key,
+    dynamic value,
+  ) => BlocxUseCaseTask<String, bool>(
+    useCase: _UniqueCheckUseCase(uniqueCompleter),
+    inputBuilder: () => value?.toString() ?? '',
+  );
+
+  @override
+  BlocxUseCaseTask<Object?, Object?> get submitUseCaseTask =>
+      BlocxUseCaseTask<Object?, Object?>(
+        useCase: _DummySubmitUseCase(),
+        inputBuilder: () => null,
+      );
+}
+
+class _ResponsiveFormRM extends StatefulWidget {
+  final _ResponsiveFormBloc bloc;
+  final String payload;
+  const _ResponsiveFormRM({
+    super.key,
+    required this.bloc,
+    required this.payload,
+  });
+
+  @override
+  State<_ResponsiveFormRM> createState() => _ResponsiveFormRMState();
+}
+
+class _ResponsiveFormRMState extends State<_ResponsiveFormRM> {
+  String _layout = 'mobile';
+
+  @override
+  void initState() {
+    super.initState();
+    widget.bloc.add(BlocxFormEventInit<String>(payload: widget.payload));
+  }
+
+  @override
+  void didUpdateWidget(covariant _ResponsiveFormRM oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.payload != oldWidget.payload) {
+      widget.bloc.add(BlocxFormEventInit<String>(payload: widget.payload));
+    }
+  }
+
+  void setLayout(String next) => setState(() => _layout = next);
+  void retry() =>
+      widget.bloc.add(BlocxFormEventInit<String>(payload: widget.payload));
+
+  @override
+  void dispose() {
+    widget.bloc.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => switch (_layout) {
+    'tablet' => _FormChildTablet(bloc: widget.bloc, payload: widget.payload),
+    'windows' => _FormChildWindows(bloc: widget.bloc, payload: widget.payload),
+    _ => _FormChildMobile(bloc: widget.bloc, payload: widget.payload),
+  };
+}
+
+class _FormChildMobile extends BlocxFormWidget<String> {
+  const _FormChildMobile({required super.bloc, required super.payload});
+  @override
+  State<_FormChildMobile> createState() => _FormChildMobileState();
+}
+
+class _FormChildTablet extends BlocxFormWidget<String> {
+  const _FormChildTablet({required super.bloc, required super.payload});
+  @override
+  State<_FormChildTablet> createState() => _FormChildTabletState();
+}
+
+class _FormChildWindows extends BlocxFormWidget<String> {
+  const _FormChildWindows({required super.bloc, required super.payload});
+  @override
+  State<_FormChildWindows> createState() => _FormChildWindowsState();
+}
+
+abstract class _BaseRMChildFormState<W extends BlocxFormWidget<String>>
+    extends BlocxFormWidgetState<W, TestFormEntity, String, TestFormField> {
+  String get label;
+  @override
+  bool get initOnMount => false;
+  @override
+  bool get shouldReloadOnPayloadChange => false;
+  @override
+  List<TestFormField> get keys => const [TestFormField.name];
+  @override
+  Widget formWidget(
+    BuildContext context,
+    BlocxFormState<TestFormEntity, TestFormField> state,
+  ) => Column(
+    children: [Text('layout:$label'), textField(TestFormField.name)],
+  );
+}
+
+class _FormChildMobileState extends _BaseRMChildFormState<_FormChildMobile> {
+  @override
+  String get label => 'mobile';
+}
+
+class _FormChildTabletState extends _BaseRMChildFormState<_FormChildTablet> {
+  @override
+  String get label => 'tablet';
+}
+
+class _FormChildWindowsState extends _BaseRMChildFormState<_FormChildWindows> {
+  @override
+  String get label => 'windows';
+}
+
+class _StandaloneDefaultForm extends BlocxFormWidget<String> {
+  const _StandaloneDefaultForm({required super.bloc});
+  @override
+  State<_StandaloneDefaultForm> createState() => _StandaloneDefaultFormState();
+}
+
+class _StandaloneDefaultFormState
+    extends
+        BlocxFormWidgetState<
+          _StandaloneDefaultForm,
+          TestFormEntity,
+          String,
+          TestFormField
+        > {
+  @override
+  List<TestFormField> get keys => const [TestFormField.name];
+  @override
+  Widget formWidget(
+    BuildContext context,
+    BlocxFormState<TestFormEntity, TestFormField> state,
+  ) => textField(TestFormField.name);
 }
