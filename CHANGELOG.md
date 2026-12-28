@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.0] - 2026-12-28
+
+### Added
+* `BlocxFormWidgetState.initOnMount` (defaults to `true`) so responsive child layouts borrowing a manager-owned `BlocxFormBloc` can skip automatic `BlocxFormEventInit` on remount while preserving standalone defaults.
+* `BlocxCollectionWidgetState.externalSearchController` (defaults to `null`) so responsive child layouts can borrow a manager-owned `TextEditingController` to preserve pending search input across layout changes without disposing it.
+
+### Changed
+* Updated `blocx_core` dependency constraint to `^1.3.2`.
+
 ## [1.3.0] - 2026-11-11
 
 ### Added
