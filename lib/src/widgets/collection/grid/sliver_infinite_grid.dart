@@ -9,7 +9,7 @@ import 'package:blocx_core/collection_bloc.dart'
         BlocxInfiniteListEventVerticalDragStarted,
         BlocxInfiniteListEventOnScroll;
 import 'package:flutter_blocx/src/widgets/collection/options/sliver_infinite_grid.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';

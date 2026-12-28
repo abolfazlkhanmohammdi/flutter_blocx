@@ -1,7 +1,7 @@
 import 'package:flutter_blocx/flutter_blocx.dart';
 import 'package:example/src/screens/note_tags/presentation/note_tags_screen.dart';
 import 'package:example/src/screens/users/data/models/user.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class UserCard extends BlocxCollectionItem<User, dynamic> {
   const UserCard({super.key, required super.item, this.onEdit});

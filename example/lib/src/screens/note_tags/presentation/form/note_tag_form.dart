@@ -2,7 +2,7 @@ import 'package:blocx_core/form_bloc.dart';
 import 'package:example/src/screens/note_tags/bloc/form/note_tag_form_bloc.dart';
 import 'package:example/src/screens/note_tags/data/models/note_tag_form_data.dart';
 import 'package:example/src/screens/note_tags/data/models/note_tag_form_payload.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_blocx/form_widget.dart';
 
 class NoteTagForm extends BlocxFormWidget<NoteTagFormPayload> {

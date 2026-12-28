@@ -1,6 +1,6 @@
 import 'package:blocx_core/form_bloc.dart'
     show BlocxBaseFormEntity, BlocxFormState, BlocxFormStateSubmittingForm;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_blocx/src/core/widgets/blocx_stateless_widget.dart';
 
 import 'blocx_form_register_button.dart';

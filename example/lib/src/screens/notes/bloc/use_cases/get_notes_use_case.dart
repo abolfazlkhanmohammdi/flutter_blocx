@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:blocx_core/collection_bloc.dart';
 import 'package:example/src/core/use_cases/base_pagination_use_case.dart';
 import 'package:example/src/core/use_cases/use_case_result.dart';

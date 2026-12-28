@@ -1,5 +1,5 @@
 import 'package:flutter_blocx/list_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Root base for all collection option types.
 abstract class CollectionOptions {

@@ -1,5 +1,5 @@
 import 'package:flutter_blocx/src/widgets/collection/collection_options.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SliverInfiniteListOptions extends ListOptions {
   final bool addAutomaticKeepAlives;

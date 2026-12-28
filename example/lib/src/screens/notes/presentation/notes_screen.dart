@@ -5,7 +5,7 @@ import 'package:example/src/screens/notes/data/models/note.dart';
 import 'package:example/src/screens/notes/presentation/widgets/note_card.dart';
 import 'package:example/src/screens/notes/presentation/widgets/number_nudge.dart';
 import 'package:example/src/screens/users/data/models/user.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_blocx/list_widget.dart';
 
 class NotesScreen extends BlocxCollectionWidget<(NoteTag, User)> {
@@ -116,9 +116,8 @@ class _NotesScreenState
                     shape: RoundedRectangleBorder(),
                     padding: EdgeInsets.all(24),
                   ),
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute(builder: (_) => NotesScreen())),
+                  onPressed: () => Navigator.of(context)
+                      .push(MaterialPageRoute(builder: (_) => NotesScreen())),
                   child: Text("show all notes"),
                 ),
               ],

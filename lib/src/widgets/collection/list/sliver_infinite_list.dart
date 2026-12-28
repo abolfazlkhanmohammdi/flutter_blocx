@@ -10,7 +10,7 @@ import 'package:blocx_core/collection_bloc.dart'
         BlocxInfiniteListEventOnScroll;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_blocx/list_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 import 'package:visibility_detector/visibility_detector.dart';

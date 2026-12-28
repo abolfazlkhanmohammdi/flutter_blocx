@@ -2,13 +2,12 @@ import 'package:flutter/widgets.dart';
 
 /// Builder callback invoked by [BlocxLocal] with the current local state value
 /// and mutation helpers.
-typedef BlocxLocalWidgetBuilder<T> =
-    Widget Function(
-      BuildContext context,
-      T value,
-      ValueChanged<T> setValue,
-      void Function(T Function(T current) updater) update,
-    );
+typedef BlocxLocalWidgetBuilder<T> = Widget Function(
+  BuildContext context,
+  T value,
+  ValueChanged<T> setValue,
+  void Function(T Function(T current) updater) update,
+);
 
 /// Lightweight, auto-disposing UI-scoped reactive state holder for ephemeral
 /// visual micro-interactions (disclosure panels, local tabs, hover/UI toggles)

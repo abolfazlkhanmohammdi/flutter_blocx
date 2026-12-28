@@ -4,7 +4,7 @@ import 'package:example/src/screens/note_tags/data/models/note_tag_form_payload.
 import 'package:example/src/screens/note_tags/presentation/form/note_tag_form.dart';
 import 'package:example/src/screens/notes/presentation/notes_screen.dart';
 import 'package:example/src/screens/users/data/models/user.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NoteTagCard extends BlocxCollectionItem<NoteTag, User> {
   final User user;

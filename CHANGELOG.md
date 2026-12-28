@@ -8,6 +8,7 @@
 
 ### Changed
 * Updated `blocx_core` dependency constraint to `^1.3.2`.
+* Migrated from deprecated `package:flutter/material.dart` / `package:flutter/cupertino.dart` imports to `package:material_ui/material_ui.dart` (`^1.14.0`) and `package:flutter/widgets.dart`, updating environment constraints to `sdk: ">=3.13.0 <4.0.0"` and `flutter: ">=3.47.0"` for Flutter 3.47+/3.50+ compatibility.
 
 ## [1.3.0] - 2026-11-11
 
