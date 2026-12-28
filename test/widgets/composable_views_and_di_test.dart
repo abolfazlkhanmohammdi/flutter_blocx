@@ -1,7 +1,7 @@
 import 'package:blocx_core/blocx_core.dart';
 import 'package:blocx_core/collection_bloc.dart';
 import 'package:blocx_core/form_bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_blocx/flutter_blocx.dart';
 import 'package:flutter_blocx/testing.dart';
@@ -503,112 +503,117 @@ void main() {
     );
   });
 
-  group('Responsive Manager collection lifecycle across Mobile/Tablet/Windows', () {
-    testWidgets(
-      'preserves pending search text, filters, and selection across 3 distinct layout classes without reloading',
-      (tester) async {
-        final bloc = _TrackingCollectionBloc(
-          initialItems: const [
-            TestItemEntity(id: '1', title: 'Alpha'),
-            TestItemEntity(id: '2', title: 'Beta'),
-          ],
-        );
-        final rmKey = GlobalKey<_ResponsiveCollectionRMState>();
+  group(
+    'Responsive Manager collection lifecycle across Mobile/Tablet/Windows',
+    () {
+      testWidgets(
+        'preserves pending search text, filters, and selection across 3 distinct layout classes without reloading',
+        (tester) async {
+          final bloc = _TrackingCollectionBloc(
+            initialItems: const [
+              TestItemEntity(id: '1', title: 'Alpha'),
+              TestItemEntity(id: '2', title: 'Beta'),
+            ],
+          );
+          final rmKey = GlobalKey<_ResponsiveCollectionRMState>();
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: _ResponsiveCollectionRM(key: rmKey, bloc: bloc),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(bloc.initialLoadCalls, equals(1));
-        expect(find.text('Alpha'), findsOneWidget);
-
-        // Apply filter, select item, and type search text before 300ms debounce finishes.
-        bloc.add(
-          BlocxCollectionEventFilter<TestItemEntity, String>(filter: 'active'),
-        );
-        bloc.add(
-          BlocxCollectionEventSelectItem<TestItemEntity>(
-            item: const TestItemEntity(id: '1', title: 'Alpha'),
-          ),
-        );
-        await tester.pump(const Duration(milliseconds: 600));
-        final loadsBeforeResize = bloc.initialLoadCalls;
-        await tester.enterText(find.blocxSearchField(), 'Al');
-        await tester.pump(const Duration(milliseconds: 50));
-
-        // Switch Mobile -> Tablet -> Windows -> Mobile before debounce completes.
-        for (final layout in ['tablet', 'windows', 'mobile']) {
-          rmKey.currentState!.setLayout(layout);
-          await tester.pump();
-          expect(find.text('layout:$layout'), findsOneWidget);
-          expect(bloc.initialLoadCalls, equals(loadsBeforeResize));
-          expect(bloc.closeCalls, equals(0));
-          expect(rmKey.currentState!.searchController.text, equals('Al'));
-          final field = tester.widget<TextField>(
-            find.descendant(
-              of: find.blocxSearchField(),
-              matching: find.byType(TextField),
-              matchRoot: true,
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: _ResponsiveCollectionRM(key: rmKey, bloc: bloc),
+              ),
             ),
           );
-          expect(field.controller?.text, equals('Al'));
-          expect(bloc.state.selectedItemIds, contains('1'));
-          expect(bloc.state.filter, equals('active'));
-        }
+          await tester.pumpAndSettle();
 
-        // Wait past debounce and verify search completes cleanly.
-        await tester.pump(const Duration(milliseconds: 400));
+          expect(bloc.initialLoadCalls, equals(1));
+          expect(find.text('Alpha'), findsOneWidget);
 
-        // Explicit retry still dispatches initial page load.
-        bloc.add(
-          BlocxCollectionEventLoadInitialPage<TestItemEntity, void>(
-            payload: null,
-          ),
-        );
-        await tester.pump();
-        expect(bloc.initialLoadCalls, equals(loadsBeforeResize + 1));
-
-        // Unmount RM: closes BLoC once and leaves no dangling exceptions.
-        await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
-        await tester.pump();
-        expect(bloc.closeCalls, equals(1));
-        expect(rmKey.currentState, isNull);
-        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-        await tester.pump(const Duration(milliseconds: 10));
-        expect(bloc.infiniteListBloc.isClosed, isTrue);
-      },
-    );
-
-    testWidgets(
-      'standalone BlocxCollectionWidget keeps loadOnInit true and owns internal search controller',
-      (tester) async {
-        final bloc = _TrackingCollectionBloc(
-          initialItems: const [TestItemEntity(id: '1', title: 'Alpha')],
-        );
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: ConstructorInjectedCollectionWidget(bloc: bloc),
+          // Apply filter, select item, and type search text before 300ms debounce finishes.
+          bloc.add(
+            BlocxCollectionEventFilter<TestItemEntity, String>(
+              filter: 'active',
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(bloc.initialLoadCalls, equals(1));
-        expect(bloc.isClosed, isFalse);
+          );
+          bloc.add(
+            BlocxCollectionEventSelectItem<TestItemEntity>(
+              item: const TestItemEntity(id: '1', title: 'Alpha'),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 600));
+          final loadsBeforeResize = bloc.initialLoadCalls;
+          await tester.enterText(find.blocxSearchField(), 'Al');
+          await tester.pump(const Duration(milliseconds: 50));
 
-        await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
-        await tester.pump();
-        expect(bloc.isClosed, isFalse);
-        bloc.close();
-        await tester.pump();
-      },
-    );
-  });
+          // Switch Mobile -> Tablet -> Windows -> Mobile before debounce completes.
+          for (final layout in ['tablet', 'windows', 'mobile']) {
+            rmKey.currentState!.setLayout(layout);
+            await tester.pump();
+            expect(find.text('layout:$layout'), findsOneWidget);
+            expect(bloc.initialLoadCalls, equals(loadsBeforeResize));
+            expect(bloc.closeCalls, equals(0));
+            expect(rmKey.currentState!.searchController.text, equals('Al'));
+            final field = tester.widget<TextField>(
+              find.descendant(
+                of: find.blocxSearchField(),
+                matching: find.byType(TextField),
+                matchRoot: true,
+              ),
+            );
+            expect(field.controller?.text, equals('Al'));
+            expect(bloc.state.selectedItemIds, contains('1'));
+            expect(bloc.state.filter, equals('active'));
+          }
+
+          // Wait past debounce and verify search completes cleanly.
+          await tester.pump(const Duration(milliseconds: 400));
+
+          // Explicit retry still dispatches initial page load.
+          bloc.add(
+            BlocxCollectionEventLoadInitialPage<TestItemEntity, void>(
+              payload: null,
+            ),
+          );
+          await tester.pump();
+          expect(bloc.initialLoadCalls, equals(loadsBeforeResize + 1));
+
+          // Unmount RM: closes BLoC once and leaves no dangling exceptions.
+          await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+          await tester.pump();
+          expect(bloc.closeCalls, equals(1));
+          expect(rmKey.currentState, isNull);
+          await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+          await tester.pump(const Duration(milliseconds: 10));
+          expect(bloc.infiniteListBloc.isClosed, isTrue);
+        },
+      );
+
+      testWidgets(
+        'standalone BlocxCollectionWidget keeps loadOnInit true and owns internal search controller',
+        (tester) async {
+          final bloc = _TrackingCollectionBloc(
+            initialItems: const [TestItemEntity(id: '1', title: 'Alpha')],
+          );
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: ConstructorInjectedCollectionWidget(bloc: bloc),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(bloc.initialLoadCalls, equals(1));
+          expect(bloc.isClosed, isFalse);
+
+          await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+          await tester.pump();
+          expect(bloc.isClosed, isFalse);
+          bloc.close();
+          await tester.pump();
+        },
+      );
+    },
+  );
 }
 
 class _TrackingCollectionBloc extends FakeCollectionBloc

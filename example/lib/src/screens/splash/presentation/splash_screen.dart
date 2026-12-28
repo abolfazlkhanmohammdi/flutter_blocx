@@ -1,7 +1,7 @@
 import 'package:flutter_blocx/flutter_blocx.dart';
 import 'package:example/src/screens/splash/bloc/splash_bloc.dart';
 import 'package:example/src/screens/users/presentation/users_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -76,9 +76,8 @@ class _SplashScreenState extends BlocXWidgetState<SplashScreen> {
 
   void blocListener(BuildContext context, SplashState state) {
     if (state is SplashStateDataLoaded) {
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => UsersScreen()));
+      Navigator.of(context)
+          .pushReplacement(MaterialPageRoute(builder: (_) => UsersScreen()));
     }
   }
 }

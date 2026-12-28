@@ -59,12 +59,11 @@ class BlocxFormStepControls {
 typedef BlocxFormStepWidgetBuilder<
   F extends BlocxBaseFormEntity<F, E>,
   E extends Enum
-> =
-    Widget Function(
-      BuildContext context,
-      BlocxFormState<F, E> state,
-      BlocxFormStepControls controls,
-    );
+> = Widget Function(
+  BuildContext context,
+  BlocxFormState<F, E> state,
+  BlocxFormStepControls controls,
+);
 
 /// Decouples custom multi-step navigation bars, steppers, and progress headers
 /// from [BlocxFormWidgetState].

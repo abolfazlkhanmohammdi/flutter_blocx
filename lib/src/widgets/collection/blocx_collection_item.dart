@@ -14,7 +14,7 @@ import 'package:blocx_core/collection_bloc.dart'
         BlocxCollectionEventDeselectMultipleItems,
         BlocxCollectionEventSelectMultipleItems;
 import 'package:flutter_blocx/flutter_blocx.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Base building block for list rows/cards that integrate with a [ListBloc].

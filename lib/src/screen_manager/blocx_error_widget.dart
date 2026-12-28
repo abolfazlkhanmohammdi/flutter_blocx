@@ -1,5 +1,5 @@
 import 'package:blocx_core/blocx_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_blocx/src/core/localizations/loc_provider.dart';
 
@@ -190,9 +190,8 @@ class BlocxErrorWidget extends StatelessWidget {
     await Clipboard.setData(ClipboardData(text: buf.toString()));
 
     if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(loc.errorDetailsCopied)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(loc.errorDetailsCopied)));
     }
   }
 }
@@ -216,9 +215,8 @@ class _DetailsTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Theme(
-      data: Theme.of(
-        context,
-      ).copyWith(dividerColor: color.withValues(alpha: 0.2)),
+      data: Theme.of(context)
+          .copyWith(dividerColor: color.withValues(alpha: 0.2)),
       child: ExpansionTile(
         initiallyExpanded: expanded,
         tilePadding: EdgeInsets.zero,

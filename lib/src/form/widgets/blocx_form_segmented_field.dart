@@ -1,6 +1,6 @@
 import 'package:blocx_core/form_bloc.dart'
     show BlocxBaseFormEntity, BlocxFormBloc, BlocxFormEventUpdateData;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'blocx_form_scope.dart';

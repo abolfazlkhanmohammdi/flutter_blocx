@@ -4,7 +4,7 @@ import 'package:blocx_core/collection_bloc.dart'
         BlocxCollectionEventSearch,
         BlocxCollectionEventClearSearch,
         BlocxCollectionBloc;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_blocx/src/core/localizations/loc_provider.dart';
 
 /// A search text field that integrates with a [SearchableListBlocMixin].

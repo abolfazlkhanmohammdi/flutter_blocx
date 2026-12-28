@@ -1,5 +1,6 @@
 // lib/models/user_entity.dart
 import 'dart:convert';
+
 import 'package:blocx_core/blocx_core.dart';
 
 /// Minimal user profile usable across data layers.

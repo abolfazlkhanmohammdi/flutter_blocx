@@ -2,7 +2,7 @@ import 'package:flutter_blocx/flutter_blocx.dart';
 import 'package:example/src/screens/note_tags/data/models/note_tag.dart';
 import 'package:example/src/screens/notes/data/models/note.dart';
 import 'package:example/src/screens/users/data/models/user.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NoteCard extends BlocxCollectionItem<Note, (NoteTag, User)> {
   const NoteCard({super.key, required super.item, this.onEdit, this.onOpen});

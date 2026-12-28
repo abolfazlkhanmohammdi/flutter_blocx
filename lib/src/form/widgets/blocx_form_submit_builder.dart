@@ -10,13 +10,12 @@ import 'blocx_form_scope.dart';
 typedef BlocxFormSubmitWidgetBuilder<
   F extends BlocxBaseFormEntity<F, E>,
   E extends Enum
-> =
-    Widget Function(
-      BuildContext context,
-      BlocxFormState<F, E> state,
-      VoidCallback? submitForm,
-      VoidCallback cancelForm,
-    );
+> = Widget Function(
+  BuildContext context,
+  BlocxFormState<F, E> state,
+  VoidCallback? submitForm,
+  VoidCallback cancelForm,
+);
 
 /// Decouples custom submit and cancel actions from [BlocxFormWidgetState].
 ///

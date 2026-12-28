@@ -1,6 +1,6 @@
 import 'package:blocx_core/blocx_core.dart';
 import 'package:blocx_core/form_bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_blocx/flutter_blocx.dart';
 import 'package:flutter_blocx/testing.dart';
 import 'package:flutter_test/flutter_test.dart';

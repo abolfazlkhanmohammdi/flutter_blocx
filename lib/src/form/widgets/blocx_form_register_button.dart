@@ -1,5 +1,5 @@
 import 'package:blocx_core/form_bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_blocx/form_widget.dart';
 import 'package:flutter_blocx/src/core/widgets/blocx_stateless_widget.dart';
 

@@ -1,5 +1,5 @@
 import 'package:blocx_core/form_bloc.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 
 /// Base [StatefulWidget] for screens hosting a [BlocxFormBloc].
 ///

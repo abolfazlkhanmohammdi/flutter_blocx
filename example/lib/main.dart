@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:blocx_core/blocx_core.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'src/screens/splash/presentation/splash_screen.dart';
 

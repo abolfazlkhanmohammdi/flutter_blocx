@@ -8,7 +8,7 @@ import 'package:blocx_core/collection_bloc.dart'
         BlocxInfiniteListEventVerticalDragUpdated,
         BlocxInfiniteListState,
         BlocxInfiniteListStateRefresh;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_blocx/src/widgets/collection/options/animated_infinite_list.dart';

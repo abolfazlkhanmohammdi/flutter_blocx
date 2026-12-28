@@ -5,10 +5,7 @@ class UseCaseResult<T> extends BlocxUseCaseResult<T> {
   final Object? _error;
   final StackTrace? _stackTrace;
 
-  UseCaseResult({T? data, Object? error, StackTrace? stackTrace})
-    : _data = data,
-      _error = error,
-      _stackTrace = stackTrace;
+  UseCaseResult({this._data, this._error, this._stackTrace});
 
   @override
   T? get data => _data;

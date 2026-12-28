@@ -4,13 +4,12 @@ import 'blocx_local.dart';
 
 /// Builder callback invoked by [BlocxUiToggle] with the current boolean state
 /// along with [toggle] and [setValue] helpers.
-typedef BlocxUiToggleBuilder =
-    Widget Function(
-      BuildContext context,
-      bool isActive,
-      VoidCallback toggle,
-      ValueChanged<bool> setValue,
-    );
+typedef BlocxUiToggleBuilder = Widget Function(
+  BuildContext context,
+  bool isActive,
+  VoidCallback toggle,
+  ValueChanged<bool> setValue,
+);
 
 /// Specialized boolean toggle primitive built on [BlocxLocal]`<bool>`.
 class BlocxUiToggle extends StatelessWidget {

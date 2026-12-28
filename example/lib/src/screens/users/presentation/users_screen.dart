@@ -3,7 +3,7 @@ import 'package:flutter_blocx/list_widget.dart';
 import 'package:example/src/screens/users/bloc/users_bloc.dart';
 import 'package:example/src/screens/users/data/models/user.dart';
 import 'package:example/src/screens/users/presentation/user_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class UsersScreen extends BlocxCollectionWidget<dynamic> {
   const UsersScreen({super.key});
@@ -52,9 +52,8 @@ class _UsersScreenState
   @override
   CollectionSettings get settings => CollectionSettings(
     type: CollectionWidgetStateType.grid,
-    options: InfiniteGridOptions(
-      crossAxisCount: 2,
-    ).copyWith(childAspectRatio: 0.75),
+    options: InfiniteGridOptions(crossAxisCount: 2)
+        .copyWith(childAspectRatio: 0.75),
   );
 
   @override

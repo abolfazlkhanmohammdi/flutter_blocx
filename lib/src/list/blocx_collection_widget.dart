@@ -1,6 +1,6 @@
 import 'package:blocx_core/blocx_core.dart';
 import 'package:blocx_core/collection_bloc.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 
 /// Base [StatefulWidget] for screens hosting a [BlocxCollectionBloc].
 ///
